@@ -1,0 +1,268 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="description" content="TEXTUS 文本织机 — 面向英语文学与语言学研究生的语料辅助细读工作台">
+  <title>TEXTUS · 文本织机 | 语料辅助细读工作台</title>
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <!-- ============ 顶部栏 ============ -->
+  <header class="site-header">
+    <div class="header-inner">
+      <div class="brand">
+        <div class="brand-mark" aria-hidden="true">T</div>
+        <div class="brand-text">
+          <h1>TEXTUS <span class="brand-zh">文本织机</span></h1>
+          <p class="brand-sub">A Corpus-Assisted Close Reading Workbench · 语料辅助细读工作台</p>
+        </div>
+      </div>
+      <div class="header-badges">
+        <span class="badge badge-local" title="所有文本仅在浏览器本地计算，不上传任何服务器">● 本地运算 · 零上传</span>
+        <span class="badge badge-ver">v1.0</span>
+      </div>
+    </div>
+    <nav class="tabbar" aria-label="功能模块">
+      <button class="tab active" data-tab="reading">细读仪表盘</button>
+      <button class="tab" data-tab="kwic">KWIC 共现</button>
+      <button class="tab" data-tab="rhetoric">修辞线索</button>
+      <button class="tab" data-tab="glossary">术语库</button>
+      <button class="tab" data-tab="writing">学术写作</button>
+      <button class="tab" data-tab="workflow">研究工作流</button>
+    </nav>
+  </header>
+
+  <main class="layout">
+    <!-- ============ 左侧语料面板 ============ -->
+    <aside class="sidebar">
+      <div class="side-section">
+        <div class="side-title">
+          <span>语料选择</span>
+          <span class="side-count" id="corpusCount">0</span>
+        </div>
+        <div class="corpus-list" id="corpusList"></div>
+      </div>
+
+      <div class="side-section">
+        <div class="side-title"><span>自定义文本</span></div>
+        <p class="side-hint">粘贴你的论文语料、原著片段或译文，所有分析在本地即时完成，不留存、不上传。</p>
+        <button class="btn btn-outline btn-block" id="btnUseCustom">载入自定义文本</button>
+      </div>
+
+      <div class="side-section side-info" id="corpusMeta"></div>
+
+      <div class="side-footer">
+        <p><strong>TEXTUS</strong> · 拉丁语 <em>textus</em>，意为「编织」。</p>
+        <p>为外国语言文学专业的研究与写作而造。</p>
+      </div>
+    </aside>
+
+    <!-- ============ 右侧工作区 ============ -->
+    <section class="workspace">
+
+      <!-- ---------- 1. 细读仪表盘 ---------- -->
+      <div class="panel active" id="panel-reading">
+        <div class="panel-head">
+          <div>
+            <h2>细读仪表盘 <span class="en-label">Close Reading Dashboard</span></h2>
+            <p class="panel-desc">将印象式文学判断转化为可量化、可复核的文体计量证据</p>
+          </div>
+          <div class="head-actions">
+            <button class="btn btn-ghost" id="btnResetText">恢复原文</button>
+            <button class="btn btn-primary" id="btnAnalyze">重新分析</button>
+          </div>
+        </div>
+
+        <div class="metrics-grid" id="metricsGrid"></div>
+
+        <div class="two-col">
+          <div class="card">
+            <div class="card-head">
+              <h3>语料文本 <span class="en-label">Editable Corpus</span></h3>
+              <span class="card-note" id="textStatus">可编辑</span>
+            </div>
+            <textarea id="sourceText" class="source-text" spellcheck="false" aria-label="语料文本编辑区"></textarea>
+            <div class="card-foot">
+              <span id="charCount">0 词 / 0 字符</span>
+              <span class="tip">提示：选中任意词后可一键送入 KWIC 检索</span>
+            </div>
+          </div>
+
+          <div class="stack">
+            <div class="card">
+              <div class="card-head">
+                <h3>高频词表 <span class="en-label">Frequency List</span></h3>
+                <label class="inline-check"><input type="checkbox" id="chkStopwords"> 过滤停用词</label>
+              </div>
+              <div class="freq-list" id="freqList"></div>
+              <div class="card-foot"><span>点击任一词 → 跳转 KWIC 查看语境</span></div>
+            </div>
+
+            <div class="card">
+              <div class="card-head">
+                <h3>词类分布 <span class="en-label">Lexical Categories</span></h3>
+              </div>
+              <div class="pos-bars" id="posBars"></div>
+            </div>
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="card-head">
+            <h3>文体计量说明 <span class="en-label">Interpretive Notes</span></h3>
+          </div>
+          <div class="notes-grid" id="interpretNotes"></div>
+        </div>
+      </div>
+
+      <!-- ---------- 2. KWIC ---------- -->
+      <div class="panel" id="panel-kwic">
+        <div class="panel-head">
+          <div>
+            <h2>KWIC 语境共现 <span class="en-label">Key Word In Context</span></h2>
+            <p class="panel-desc">语料库语言学核心方法：以关键词居中对齐观察搭配、语义韵与分布</p>
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="kwic-controls">
+            <div class="field grow">
+              <label for="kwicQuery">检索词 / 短语 / 正则表达式</label>
+              <div class="input-row">
+                <input type="text" id="kwicQuery" placeholder="例如：sleep、to be、.ing$">
+                <button class="btn btn-primary" id="btnKwicRun">检索</button>
+                <button class="btn btn-outline" id="btnKwicSelection" title="检索在文本区中选中的词">检索所选词</button>
+              </div>
+            </div>
+            <div class="field narrow">
+              <label for="kwicContext">左右语境词数</label>
+              <select id="kwicContext">
+                <option value="4">4 词</option>
+                <option value="6" selected>6 词</option>
+                <option value="10">10 词</option>
+                <option value="15">15 词</option>
+              </select>
+            </div>
+            <div class="field narrow">
+              <label for="kwicSort">排序方式</label>
+              <select id="kwicSort">
+                <option value="position">文本顺序</option>
+                <option value="left">按左语境</option>
+                <option value="right">按右语境</option>
+              </select>
+            </div>
+            <label class="inline-check align-bottom"><input type="checkbox" id="chkRegex"> 正则</label>
+          </div>
+          <div class="kwic-quick" id="kwicQuick"></div>
+        </div>
+
+        <div class="card">
+          <div class="card-head">
+            <h3>索引行 <span class="en-label">Concordance Lines</span></h3>
+            <div class="head-actions">
+              <span class="card-note" id="kwicCount">0 条结果</span>
+              <button class="btn btn-outline" id="btnKwicExport">导出 CSV</button>
+            </div>
+          </div>
+          <div class="kwic-results" id="kwicResults"></div>
+        </div>
+      </div>
+
+      <!-- ---------- 3. 修辞线索 ---------- -->
+      <div class="panel" id="panel-rhetoric">
+        <div class="panel-head">
+          <div>
+            <h2>修辞与文体线索 <span class="en-label">Rhetorical &amp; Stylistic Cues</span></h2>
+            <p class="panel-desc">基于规则的自动标注，为文本细读提供可核查的起点（非替代人工阐释）</p>
+          </div>
+        </div>
+        <div class="rhetoric-summary" id="rhetoricSummary"></div>
+        <div class="rhetoric-groups" id="rhetoricGroups"></div>
+      </div>
+
+      <!-- ---------- 4. 术语库 ---------- -->
+      <div class="panel" id="panel-glossary">
+        <div class="panel-head">
+          <div>
+            <h2>文学与语言学双语术语库 <span class="en-label">Bilingual Glossary</span></h2>
+            <p class="panel-desc">覆盖文学批评、文体学、叙事学、语料库与系统功能语言学的高频概念</p>
+          </div>
+          <span class="card-note" id="glossaryCount"></span>
+        </div>
+        <div class="card">
+          <div class="glossary-controls">
+            <input type="text" id="glossarySearch" placeholder="搜索中文、英文或缩写，如 foregrounding / 陌生化 / KWIC">
+            <select id="glossaryCat"><option value="all">全部分类</option></select>
+          </div>
+        </div>
+        <div class="glossary-grid" id="glossaryGrid"></div>
+      </div>
+
+      <!-- ---------- 5. 学术写作 ---------- -->
+      <div class="panel" id="panel-writing">
+        <div class="panel-head">
+          <div>
+            <h2>学术写作辅助 <span class="en-label">Academic Writing Kit</span></h2>
+            <p class="panel-desc">转述动词、摘要语步与多标准引文格式，服务论文写作全流程</p>
+          </div>
+        </div>
+
+        <div class="two-col">
+          <div class="card">
+            <div class="card-head"><h3>转述动词库 <span class="en-label">Reporting Verbs</span></h3></div>
+            <div id="reportingVerbs" class="verb-groups"></div>
+          </div>
+          <div class="card">
+            <div class="card-head"><h3>摘要语步模板 <span class="en-label">Abstract Moves</span></h3></div>
+            <div id="abstractMoves" class="move-list"></div>
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="card-head">
+            <h3>引文格式生成器 <span class="en-label">Citation Generator</span></h3>
+            <span class="card-note">APA 7th · MLA 9th · Chicago 17th · GB/T 7714-2015</span>
+          </div>
+          <div class="citation-form" id="citationForm">
+            <div class="field"><label>作者 Author</label><input id="citAuthor" placeholder="Woolf, Virginia"></div>
+            <div class="field"><label>年份 Year</label><input id="citYear" placeholder="1925"></div>
+            <div class="field"><label>篇名 / 书名 Title</label><input id="citTitle" placeholder="Mrs Dalloway"></div>
+            <div class="field"><label>来源 / 期刊 Container</label><input id="citContainer" placeholder="Journal of Literary Studies"></div>
+            <div class="field"><label>卷(期) / 页码 Vol(Issue), Pages</label><input id="citPages" placeholder="12(3), 45–62"></div>
+            <div class="field"><label>出版社 Publisher</label><input id="citPublisher" placeholder="Hogarth Press"></div>
+            <div class="field"><label>DOI / URL</label><input id="citUrl" placeholder="https://doi.org/..."></div>
+            <div class="field"><label>访问日期 Accessed（可选）</label><input id="citAccessed" placeholder="2026-12-27"></div>
+          </div>
+          <div class="citation-output" id="citationOutput"></div>
+        </div>
+      </div>
+
+      <!-- ---------- 6. 研究工作流 ---------- -->
+      <div class="panel" id="panel-workflow">
+        <div class="panel-head">
+          <div>
+            <h2>研究工作流与笔记导出 <span class="en-label">Research Workflows &amp; Export</span></h2>
+            <p class="panel-desc">把工具嵌入真实课题：从选题示范到可提交的实证附录</p>
+          </div>
+          <div class="head-actions">
+            <button class="btn btn-outline" id="btnExportMd">导出研究笔记 (.md)</button>
+            <button class="btn btn-primary" id="btnExportCsv">导出计量表 (.csv)</button>
+          </div>
+        </div>
+        <div class="workflow-grid" id="workflowGrid"></div>
+        <div class="card">
+          <div class="card-head"><h3>研究笔记实时预览 <span class="en-label">Live Research Note</span></h3></div>
+          <pre class="note-preview" id="notePreview"></pre>
+        </div>
+      </div>
+
+    </section>
+  </main>
+
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+  <script src="data/corpus.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>
